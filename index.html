@@ -235,6 +235,7 @@
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol>
   <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
@@ -281,7 +282,8 @@
     </div>
     <div class="badges">
       <span><svg width="15" height="15"><use href="#i-check"/></svg>Zero dependencies</span>
-      <span><svg width="15" height="15"><use href="#i-check"/></svg>Read-only, never edits your sessions</span>
+      <span><svg width="15" height="15"><use href="#i-check"/></svg>Never edits your sessions</span>
+      <span><svg width="15" height="15"><use href="#i-check"/></svg>Keeps sessions past Claude's 30-day cleanup</span>
       <span><svg width="15" height="15"><use href="#i-check"/></svg>macOS, Linux and Windows</span>
       <span><svg width="15" height="15"><use href="#i-check"/></svg>MIT licensed</span>
     </div>
@@ -391,12 +393,13 @@
       <div class="feature">
         <div class="feature-text">
           <span class="feature-tag"><svg width="14" height="14"><use href="#i-refresh"/></svg>Live</span>
-          <h3>Watch a running session as it happens</h3>
-          <p>While Claude is still working, the session page says so and shows what it's doing right now, like which command it's running. It refreshes every few seconds.</p>
+          <h3>Watch running sessions, and get pinged when one needs you</h3>
+          <p>While Claude is working, the session page shows what it's doing right now. Your computer tells you when a session finishes or asks you something, and clicking the notification lands you on that session. It's on by default; your browser just asks for permission once.</p>
           <ul class="checks">
-            <li>"Claude is working" in the header and a typing indicator in the chat</li>
+            <li>A desktop notification when a session finishes, asks you a question or has a plan for you to approve</li>
+            <li>One click on the notification opens that session</li>
+            <li>"Needs you" on every session that's waiting for your answer</li>
             <li>Keeps your place: it only follows new messages if you're at the bottom</li>
-            <li>Crashed sessions don't stay "working" forever</li>
           </ul>
         </div>
         <figure class="shot" style="margin:0"><div class="frame-bar"><i></i><i></i><i></i></div><img src="screenshots/running.png" alt="A running session showing Claude is working and the command it's running" loading="lazy" width="2880" height="1800"></figure>
@@ -422,7 +425,7 @@
           <h3>Jump back in, in your terminal or your editor</h3>
           <p>One click resumes the conversation in a new terminal window, already in the right folder. Another opens the session's folder, or any of its worktrees, in your editor, so you can look at the code Claude changed.</p>
           <ul class="checks">
-            <li>Terminal and iTerm on macOS, plus the default terminal on Windows and Linux</li>
+            <li>Terminal, iTerm2, Ghostty, WezTerm, kitty and Alacritty on macOS, plus GNOME Terminal, Konsole and Windows Terminal. It asks which one the first time</li>
             <li>VS Code, Cursor, Zed, Windsurf, Sublime Text, PhpStorm, WebStorm and IntelliJ IDEA</li>
             <li>Only opens the session's own folders, never a path a web page asks for</li>
           </ul>
@@ -438,10 +441,25 @@
           <ul class="checks">
             <li>Search the words you and Claude wrote, not just titles, back to the oldest session on your disk</li>
             <li>The branch, PR and your last prompt on each row, so you resume the right one</li>
-            <li><span>Claude Code deletes sessions after 30 days by default. Raise <code>cleanupPeriodDays</code> in its settings to keep them longer.</span></li>
+            <li>Older than Claude Code's 30-day cleanup? claude-gui kept a copy, so it's still there</li>
           </ul>
         </div>
         <figure class="shot" style="margin:0"><div class="frame-bar"><i></i><i></i><i></i></div><img src="screenshots/search-old.png" alt="Searching for Stripe finds matches in the text of four sessions, from today back to October 30" loading="lazy" width="2880" height="1800"></figure>
+      </div>
+
+      <div class="feature">
+        <div class="feature-text">
+          <span class="feature-tag"><svg width="14" height="14"><use href="#i-archive"/></svg>Archive</span>
+          <h3>Keep every session, even after Claude Code deletes it</h3>
+          <p>Claude Code deletes a session once it has gone 30 days without use. claude-gui keeps a compressed copy of every session, so old ones stay in your lists and your search. When you need one again, <b>Restore and resume</b> puts it back into Claude Code and opens it.</p>
+          <ul class="checks">
+            <li>On by default. Keep copies forever, or for as many days as you choose in Settings</li>
+            <li>Archived sessions show up in lists and search like any other</li>
+            <li>Copies are compressed and readable only by you</li>
+            <li>Restoring never overwrites a session Claude Code still has</li>
+          </ul>
+        </div>
+        <figure class="shot" style="margin:0"><div class="frame-bar"><i></i><i></i><i></i></div><img src="screenshots/archived.png" alt="A session Claude Code deleted, still readable in claude-gui, marked Archived, with a Restore and resume button" loading="lazy" width="2880" height="1800"></figure>
       </div>
     </div>
   </section>
@@ -455,6 +473,8 @@
       <div class="compare">
         <div class="row headings"><div>You want to…</div><div>Without claude-gui</div><div>With claude-gui</div></div>
         <div class="row"><div class="task">Continue a task you worked on a month ago</div><div class="before">Start a new session and explain the context all over again</div><div class="after">Search for the old session and click Resume</div></div>
+        <div class="row"><div class="task">Know when a session you left running is done</div><div class="before">Keep switching terminals to check on it</div><div class="after">Get a desktop notification, and click it to open the session</div></div>
+        <div class="row"><div class="task">Go back to a session from two months ago</div><div class="before">It's gone: Claude Code deleted it after 30 days</div><div class="after">It's still there, marked Archived. Restore and resume it</div></div>
         <div class="row"><div class="task">Reopen the 5 sessions you had open before the crash</div><div class="before">Visit each project folder, run <code>claude --resume</code>, and guess from the titles</div><div class="after">Open "Recently active" and click Resume on each</div></div>
         <div class="row"><div class="task">Find where Claude explained the tax bug</div><div class="before">Grep hundreds of megabytes of JSON transcripts</div><div class="after">Type "tax" in search and jump to the message</div></div>
         <div class="row"><div class="task">Check which files a session changed</div><div class="before">Dig through git history and the transcript</div><div class="after">Open the session and expand Files changed</div></div>
@@ -492,7 +512,8 @@
           <p>Your transcripts hold everything you and Claude wrote: code, secrets in logs, customer data. claude-gui treats them that way.</p>
         </div>
         <ul class="checks" style="position:relative">
-          <li>Only reads the files Claude Code already saved. It never changes them.</li>
+          <li>Never changes or deletes the files Claude Code saved</li>
+          <li>Keeps its copies of your sessions compressed and readable only by you</li>
           <li>Listens on 127.0.0.1 only, so other computers can't reach it</li>
           <li>Rejects requests from other websites, even ones open in your browser</li>
           <li>Makes no network calls and has no telemetry or accounts, so nothing leaves your machine</li>
@@ -628,9 +649,10 @@ test/               <span class="d">Tests, using Node's built-in test runner</sp
       <div class="section-head"><div class="kicker">FAQ</div><h2>Questions</h2></div>
       <div class="faq">
         <details><summary>Does claude-gui send my code or conversations anywhere?</summary><p>No. It reads files on your disk and serves them to your own browser on 127.0.0.1. It makes no network calls, and it rejects requests from other websites.</p></details>
-        <details><summary>Can it change or delete my sessions?</summary><p>No. It only reads the transcripts. It acts only when you click Resume or Open in editor.</p></details>
+        <details><summary>Can it change or delete my sessions?</summary><p>No. It never changes or deletes them, and it acts only when you click Resume or Open in editor. The one time it writes in Claude Code's folder is <b>Restore and resume</b>, which puts back a session Claude Code deleted, and never over one that's still there.</p></details>
+        <details><summary>Does Claude Code delete my old sessions?</summary><p>Yes. By default, Claude Code deletes a session once it has gone 30 days without use (its <code>cleanupPeriodDays</code> setting). claude-gui keeps a compressed copy of every session in <code>~/.local/share/claude-gui/archive</code>, readable only by you, so you can still read, search and resume them. In Settings you can keep copies forever (the default), keep them for a number of days, or turn this off.</p></details>
         <details><summary>Is the cost what I actually paid?</summary><p>Only if you pay for the API by the token. On a subscription plan, the number is what the same tokens would cost at API list prices. That's still a good way to see which sessions were heavy.</p></details>
-        <details><summary>Does it work on Windows and Linux?</summary><p>Yes. Browsing, search and every detail work everywhere Node.js 18.3+ runs. One-click resume opens Terminal or iTerm on macOS, a new <code>cmd</code> window on Windows, and <code>x-terminal-emulator</code> on Linux.</p></details>
+        <details><summary>Does it work on Windows and Linux?</summary><p>Yes. Browsing, search and every detail work everywhere Node.js 18.3+ runs. One-click resume opens the terminal you choose: Terminal, iTerm2, Ghostty, WezTerm, kitty or Alacritty on macOS; your default terminal, GNOME Terminal, Konsole, Ghostty, WezTerm, kitty or Alacritty on Linux; Command Prompt or Windows Terminal on Windows.</p></details>
         <details><summary>How is it different from <code>claude --resume</code>?</summary><p>Use <code>claude --resume</code> when you know the folder and the session. claude-gui is for when you don't: it shows every project at once, searches what was said, and shows what each session changed before you reopen it.</p></details>
         <details><summary>Does it use any tokens?</summary><p>No. claude-gui reads the transcripts on your disk and never calls a model, so browsing, searching and reading sessions costs nothing. Asking Claude Code to find old sessions for you does: in one real test, finding two sessions took 9 tool calls and about 970,000 tokens. Each session page also shows its own input, output and cache tokens, so you can see which sessions are heavy.</p></details>
         <details><summary>Is it fast with a lot of history?</summary><p>On a real 1.4 GB history with 256 sessions, a project with 92 sessions opens in 3 ms. The first search over everything takes about 3.6 s, and later searches take under 0.1 s. Once it has searched everything and opened the largest session, it uses about 310 MB of memory.</p></details>
