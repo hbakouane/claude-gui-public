@@ -82,6 +82,15 @@
   h2 { margin: 0; font-size: clamp(30px, 4vw, 44px); line-height: 1.12; letter-spacing: -.03em; font-weight: 740; }
   .section-head p { margin: 16px 0 0; color: var(--text-2); font-size: 18px; }
 
+  .proof { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); overflow: hidden; }
+  .proof > div { padding: 22px 24px; }
+  .proof > div + div { border-left: 1px solid var(--border); }
+  .proof b { display: block; font-size: 30px; font-weight: 750; letter-spacing: -.03em; line-height: 1.1; color: var(--text); }
+  .proof span { display: block; margin-top: 6px; color: var(--text-2); font-size: 14.5px; line-height: 1.45; }
+  .proof > .wide { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 18px; border-left: 0; border-top: 1px solid var(--border); background: var(--accent-soft); }
+  .proof > .wide b { white-space: nowrap; }
+  .proof > .wide span { margin-top: 0; }
+  .proof-note { margin: 10px 0 72px; color: var(--text-3); font-size: 13px; text-align: center; }
   .problems { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
   .problem { padding: 24px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--border); }
   .problem .num { font: 600 13px var(--mono); color: var(--accent-strong); }
@@ -171,7 +180,9 @@
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
   @media (max-width: 1080px) {
-    .problems, .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .problems, .grid, .proof { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .proof > div:nth-child(3) { border-left: 0; }
+    .proof > div:nth-child(n+3) { border-top: 1px solid var(--border); }
     .callout { display: none; }
     .feature, .feature.flip { grid-template-columns: minmax(0, 1fr); gap: 32px; }
     .feature.flip .feature-text { order: 0; }
@@ -180,12 +191,15 @@
     .toc { display: none; }
   }
   @media (max-width: 640px) {
+    .proof > .wide { flex-direction: column; gap: 6px; }
     .wrap { padding: 0 16px; }
     .nav-links { display: none; }
     .nav .btn { margin-left: auto; }
     .hero { padding-top: 56px; }
     section { padding: 72px 0; }
     .problems, .grid { grid-template-columns: minmax(0, 1fr); }
+    .proof b { font-size: 24px; }
+    .proof > div { padding: 16px; }
     .install { font-size: 14px; }
     .privacy { border-radius: 18px; padding: 36px 22px; }
     th, td { padding: 10px; }
@@ -262,6 +276,14 @@
 <main>
   <section id="why">
     <div class="wrap">
+      <div class="proof" aria-label="Measured performance">
+        <div><b>3.6 s</b><span>to search all 1.4 GB of transcripts the first time, 0.08 s after that</span></div>
+        <div><b>200&times;</b><span>faster than <code>grep -r</code> on the same 1.4 GB, which takes 16 s and only lists file names</span></div>
+        <div><b>0.4 s</b><span>to open a 112 MB session with 4,947 messages</span></div>
+        <div><b>46 kB</b><span>to download. Zero dependencies, running in 0.09 s.</span></div>
+        <div class="wide"><b>0 tokens</b><span>claude-gui never calls a model. Asking Claude Code to find two old sessions took 9 tool calls and 970,000 tokens, mostly re-reading the conversation at every step.</span></div>
+      </div>
+      <p class="proof-note">Measured on a MacBook against one developer's real Claude Code history: 1.4 GB of transcripts.</p>
       <div class="section-head">
         <div class="kicker">Why claude-gui</div>
         <h2>Claude Code remembers everything. Finding it is the hard part.</h2>
@@ -552,7 +574,9 @@ test/               <span class="d">Tests, using Node's built-in test runner</sp
         <details><summary>Can it change or delete my sessions?</summary><p>No. It only reads the transcripts. The only action it takes is opening a terminal window when you click Resume.</p></details>
         <details><summary>Is the cost what I actually paid?</summary><p>Only if you pay for the API by the token. On a subscription plan, the number is what the same tokens would cost at API list prices. That's still a good way to see which sessions were heavy.</p></details>
         <details><summary>Does it work on Windows and Linux?</summary><p>Yes. Browsing, search and every detail work everywhere Node.js 18.3+ runs. One-click resume opens Terminal or iTerm on macOS, a new <code>cmd</code> window on Windows, and <code>x-terminal-emulator</code> on Linux.</p></details>
-        <details><summary>Is it fast with a lot of history?</summary><p>Yes. Sessions are cached until their file changes, so after the first load pages open almost instantly. The first full search reads your whole history once and is quick after that.</p></details>
+        <details><summary>How is it different from <code>claude --resume</code>?</summary><p>Use <code>claude --resume</code> when you know the folder and the session. claude-gui is for when you don't: it shows every project at once, searches what was said, and shows what each session changed before you reopen it.</p></details>
+        <details><summary>Does it use any tokens?</summary><p>No. claude-gui reads the transcripts on your disk and never calls a model, so browsing, searching and reading sessions costs nothing. Asking Claude Code to find old sessions for you does: in one real test, finding two sessions took 9 tool calls and about 970,000 tokens. Each session page also shows its own input, output and cache tokens, so you can see which sessions are heavy.</p></details>
+        <details><summary>Is it fast with a lot of history?</summary><p>On a real 1.4 GB history with 256 sessions, a project with 92 sessions opens in 3 ms. The first search over everything takes about 3.6 s, and later searches take under 0.1 s. Once it has searched everything and opened the largest session, it uses about 310 MB of memory.</p></details>
         <details><summary>Is this made by Anthropic?</summary><p>No. claude-gui is an independent open-source project. It isn't affiliated with or endorsed by Anthropic.</p></details>
       </div>
     </div>
