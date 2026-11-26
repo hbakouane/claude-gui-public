@@ -287,11 +287,11 @@
       <div class="section-head">
         <div class="kicker">Why claude-gui</div>
         <h2>Claude Code remembers everything. Finding it is the hard part.</h2>
-        <p>Every session is saved on your disk as a raw transcript file. Useful, until you actually need to find one.</p>
+        <p>Every session is saved on your disk as a raw transcript file. Useful, until you need to find one.</p>
       </div>
       <div class="problems">
         <div class="problem"><div class="num">01</div><h3>Your computer crashed mid-work</h3><p>Five sessions were open in three projects. Which one was fixing the checkout bug, and what was its ID?</p></div>
-        <div class="problem"><div class="num">02</div><h3><code>--resume</code> sees one folder</h3><p>The built-in picker lists titles for the folder you're in. It can't search, and it shows nothing else about a session.</p></div>
+        <div class="problem"><div class="num">02</div><h3><code>--resume</code> shows titles, not answers</h3><p>The built-in picker lists session titles for the folder you're in. It doesn't show what a session changed, which PR it opened, or what it cost.</p></div>
         <div class="problem"><div class="num">03</div><h3>"Where did Claude explain that?"</h3><p>The answer is in a transcript from last Tuesday, somewhere among hundreds of megabytes of JSON.</p></div>
         <div class="problem"><div class="num">04</div><h3>No idea what a session did</h3><p>Which files did it change? Which PR did it open? Did it make a worktree? How much did it cost?</p></div>
       </div>
@@ -380,7 +380,7 @@
       <div class="feature flip">
         <div class="feature-text">
           <span class="feature-tag"><svg width="14" height="14"><use href="#i-search"/></svg>Search</span>
-          <h3>Search every conversation you've ever had</h3>
+          <h3>Search every conversation on your disk</h3>
           <p>Type in the search box to find any word you or Claude wrote, across every project. Results jump straight to the session.</p>
           <ul class="checks">
             <li>Matches highlighted in context, with who said it and when</li>
@@ -438,7 +438,7 @@
           <li>Only reads the files Claude Code already saved. It never changes them.</li>
           <li>Listens on 127.0.0.1 only, so other computers can't reach it</li>
           <li>Rejects requests from other websites, even ones open in your browser</li>
-          <li>No accounts, no telemetry, no network calls. It sends nothing anywhere.</li>
+          <li>Makes no network calls and has no telemetry or accounts, so nothing leaves your machine</li>
           <li>Zero dependencies, so there's no third-party code to audit</li>
         </ul>
       </div>
@@ -474,7 +474,7 @@
           <p>You need <b>Node.js 18.3 or newer</b> and at least one Claude Code session on this machine. Then run:</p>
           <div class="code"><div class="code-head">Terminal<button class="copy" type="button" data-copy="npx claude-gui" aria-label="Copy"><svg width="15" height="15"><use href="#i-copy"/></svg></button></div><pre><span class="p">$ </span>npx claude-gui</pre></div>
           <p>Your browser opens at <code>http://127.0.0.1:4321</code>. Pick a project, open a session, and click <b>Resume in terminal</b> to continue it, or <b>Open in editor</b> to look at its code. Choose your editor with the gear icon in the top bar. You can also copy the resume command and run it yourself:</p>
-          <div class="code"><div class="code-head">Terminal</div><pre><span class="p">$ </span>cd ~/code/acme-storefront &amp;&amp; claude --resume 6706d7ca-3fa9-4959-af52-b15b645d097f</pre></div>
+          <div class="code"><div class="code-head">Terminal</div><pre><span class="p">$ </span>cd ~/code/your-project &amp;&amp; claude --resume 6706d7ca-3fa9-4959-af52-b15b645d097f</pre></div>
 
           <h3 id="global">Install globally</h3>
           <p>To have the <code>claude-gui</code> command always available, for example right after a crash:</p>
@@ -571,7 +571,7 @@ test/               <span class="d">Tests, using Node's built-in test runner</sp
       <div class="section-head"><div class="kicker">FAQ</div><h2>Questions</h2></div>
       <div class="faq">
         <details><summary>Does claude-gui send my code or conversations anywhere?</summary><p>No. It reads files on your disk and serves them to your own browser on 127.0.0.1. It makes no network calls, and it rejects requests from other websites.</p></details>
-        <details><summary>Can it change or delete my sessions?</summary><p>No. It only reads the transcripts. The only action it takes is opening a terminal window when you click Resume.</p></details>
+        <details><summary>Can it change or delete my sessions?</summary><p>No. It only reads the transcripts. It acts only when you click Resume or Open in editor.</p></details>
         <details><summary>Is the cost what I actually paid?</summary><p>Only if you pay for the API by the token. On a subscription plan, the number is what the same tokens would cost at API list prices. That's still a good way to see which sessions were heavy.</p></details>
         <details><summary>Does it work on Windows and Linux?</summary><p>Yes. Browsing, search and every detail work everywhere Node.js 18.3+ runs. One-click resume opens Terminal or iTerm on macOS, a new <code>cmd</code> window on Windows, and <code>x-terminal-emulator</code> on Linux.</p></details>
         <details><summary>How is it different from <code>claude --resume</code>?</summary><p>Use <code>claude --resume</code> when you know the folder and the session. claude-gui is for when you don't: it shows every project at once, searches what was said, and shows what each session changed before you reopen it.</p></details>
@@ -586,8 +586,9 @@ test/               <span class="d">Tests, using Node's built-in test runner</sp
     <div class="wrap">
       <div class="mark"><svg width="34" height="34"><use href="#i-history"/></svg></div>
       <h2>Never lose a session again</h2>
-      <p style="color:var(--text-2);font-size:18px;margin:14px 0 0">One command. Nothing to configure. Nothing leaves your machine.</p>
+      <p style="color:var(--text-2);font-size:18px;margin:14px 0 0">Run one command and your whole Claude Code history is searchable. It stays on your machine.</p>
       <div class="install"><span><span class="prompt">$ </span>npx claude-gui</span><button class="copy" type="button" data-copy="npx claude-gui" aria-label="Copy install command"><svg width="16" height="16"><use href="#i-copy"/></svg></button></div>
+      <p style="color:var(--text-3);font-size:14px;margin:14px 0 0">Free and open source under the MIT license. Zero dependencies.</p>
     </div>
   </section>
 </main>
