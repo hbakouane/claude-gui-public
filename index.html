@@ -18,7 +18,7 @@
     --shadow: 0 1px 2px rgba(28, 25, 23, .04), 0 24px 60px -20px rgba(28, 25, 23, .25);
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
   a { color: inherit; }
   img { max-width: 100%; height: auto; display: block; }
@@ -28,7 +28,16 @@
   .mark { display: inline-grid; place-items: center; border-radius: 22%; color: #fff; background: linear-gradient(140deg, #ef9f80 0%, #d97757 45%, #b9552f 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), 0 10px 30px -8px rgba(217, 119, 87, .65); }
 
   /* Nav */
-  .nav { position: sticky; top: 0; z-index: 50; background: rgba(15, 14, 13, .94); backdrop-filter: saturate(1.6) blur(14px); -webkit-backdrop-filter: saturate(1.6) blur(14px); border-bottom: 1px solid var(--ink-border); }
+  .nav { position: fixed; top: 0; left: 0; right: 0; transform: translateY(calc(-100% - 32px)); transition: transform .3s ease; z-index: 50; }
+  .nav::before { content: ''; position: absolute; inset: 0 0 -28px; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(15, 14, 13, .86), rgba(15, 14, 13, .62) 55%, rgba(15, 14, 13, 0)); backdrop-filter: saturate(1.6) blur(14px); -webkit-backdrop-filter: saturate(1.6) blur(14px); mask-image: linear-gradient(180deg, #000 55%, transparent); -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); }
+  .nav.shown, .nav:focus-within { transform: translateY(0); }
+  .nav.light::before { background: linear-gradient(180deg, rgba(251, 250, 248, .9), rgba(251, 250, 248, .7) 55%, rgba(251, 250, 248, 0)); }
+  .nav.light .brand { color: var(--text); }
+  .nav.light .nav-links a { color: var(--text-2); }
+  .nav.light .nav-links a:hover { color: var(--text); }
+  .nav.light .btn-ghost { color: var(--text); border-color: var(--border); background: rgba(255, 255, 255, .6); }
+  .nav.light .btn-ghost:hover { border-color: var(--text-3); }
+  .nav::before, .nav .brand, .nav-links a, .nav .btn-ghost { transition: background .3s, color .3s, border-color .3s; }
   .nav .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
   .brand { display: flex; align-items: center; gap: 10px; color: var(--ink-text); text-decoration: none; font-weight: 700; letter-spacing: -.01em; font-size: 17px; }
   .brand .mark { width: 30px; height: 30px; }
@@ -44,7 +53,7 @@
   .btn-sm { height: 36px; padding: 0 14px; font-size: 14px; }
 
   /* Hero */
-  .hero { position: relative; overflow: hidden; background: var(--ink); color: var(--ink-text); padding: 88px 0 0; }
+  .hero { position: relative; overflow: hidden; background: var(--ink); color: var(--ink-text); padding: 64px 0 0; }
   .hero::before { content: ''; position: absolute; inset: -30% -10% auto; height: 900px; background: radial-gradient(ellipse 50% 45% at 50% 30%, rgba(217, 119, 87, .32), transparent 70%), radial-gradient(ellipse 40% 35% at 85% 15%, rgba(124, 58, 237, .16), transparent 70%); pointer-events: none; }
   .hero::after { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px); background-size: 56px 56px; mask-image: radial-gradient(ellipse 70% 60% at 50% 20%, #000 30%, transparent 75%); pointer-events: none; }
   .hero .wrap { position: relative; z-index: 1; text-align: center; }
@@ -63,7 +72,10 @@
   .badges { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 22px; margin-top: 26px; color: var(--ink-muted); font-size: 14px; }
   .badges span { display: inline-flex; align-items: center; gap: 7px; }
   .badges svg { color: #4ade80; }
-  .stage { position: relative; margin: 64px auto 0; max-width: 1120px; }
+  .stage { position: relative; margin: 48px auto 0; max-width: 1120px; --q: calc(1 - var(--p, 1)); z-index: 0; opacity: calc(.35 + var(--p, 1) * var(--p, 1) * .65); transform: perspective(1800px) translateY(calc(var(--q) * var(--lift, 0px) * -1)) translateX(calc(var(--q) * -34%)) rotateY(calc(var(--q) * 61deg)) rotateX(calc(var(--q) * 21.6deg)) scale(calc(1 - var(--q) * .12)); transform-origin: 50% 0; will-change: transform, opacity; }
+  .hero .wrap > :not(.stage) { position: relative; z-index: 1; }
+  .hero .lede, .hero .badges { text-shadow: 0 1px 14px rgba(15, 14, 13, .9); }
+  .stage .callout { opacity: var(--p, 1); }
   .frame { border-radius: 14px 14px 0 0; overflow: hidden; border: 1px solid rgba(255, 255, 255, .12); border-bottom: 0; background: #161618; box-shadow: 0 -20px 80px -20px rgba(217, 119, 87, .35), 0 40px 100px rgba(0, 0, 0, .6); }
   .frame-bar { display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; background: #1c1c1f; border-bottom: 1px solid rgba(255, 255, 255, .07); }
   .frame-bar i { width: 11px; height: 11px; border-radius: 50%; background: #3a3a3f; }
@@ -659,6 +671,27 @@ test/               <span class="d">Tests, using Node's built-in test runner</sp
     clearTimeout(timer);
     timer = setTimeout(() => toast.classList.remove('show'), 1600);
   });
+
+  // Hidden navbar until the page scrolls; the hero screenshot starts tilted on the left, behind the headline, and straightens into place as you scroll.
+  const nav = document.querySelector('.nav');
+  const stage = document.querySelector('.stage');
+  const headline = document.querySelector('.hero h1');
+  const hero = document.querySelector('.hero');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let frame = 0;
+  const onScroll = () => {
+    frame = 0;
+    nav.classList.toggle('shown', scrollY > 24);
+    nav.classList.toggle('light', scrollY > hero.offsetHeight - 64);
+    const end = Math.max(1, stage.offsetTop + stage.offsetHeight / 2 - innerHeight * 0.6);
+    const progress = still.matches ? 1 : Math.min(1, scrollY / end);
+    const eased = progress * progress * (3 - 2 * progress);
+    stage.style.setProperty('--p', eased.toFixed(4));
+    stage.style.setProperty('--lift', `${stage.offsetTop - headline.offsetTop}px`);
+  };
+  addEventListener('scroll', () => { frame ||= requestAnimationFrame(onScroll); }, { passive: true });
+  addEventListener('resize', onScroll);
+  onScroll();
 
   const lightbox = document.getElementById('lightbox');
   const lightboxImage = lightbox.querySelector('img');
