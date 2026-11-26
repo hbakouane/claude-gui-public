@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>claude-gui · A local dashboard for your Claude Code sessions</title>
+<title>claude-gui · Find any Claude Code session, resume it in one click</title>
 <meta name="description" content="Search every Claude Code conversation, see what each session changed and cost, and resume any session in one click. Runs 100% on your machine.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d97757'/%3E%3Cg fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' transform='translate(4 4)'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3Cpath d='M12 7v5l4 2'/%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -52,7 +52,7 @@
   .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--ink-border); background: rgba(255, 255, 255, .04); color: var(--ink-muted); font-size: 13.5px; font-weight: 500; margin-bottom: 22px; }
   .eyebrow b { color: var(--ink-text); font-weight: 600; }
   .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 3px rgba(74, 222, 128, .2); }
-  .hero h1 { margin: 0 auto; max-width: 900px; font-size: clamp(40px, 6.4vw, 72px); line-height: 1.04; letter-spacing: -.035em; font-weight: 750; }
+  .hero h1 { margin: 0 auto; max-width: 1120px; font-size: clamp(40px, 6.4vw, 72px); line-height: 1.04; letter-spacing: -.035em; font-weight: 750; }
   .hero h1 .grad { background: linear-gradient(100deg, #f2b39a 0%, #e5896a 45%, #d97757 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .lede { margin: 24px auto 0; max-width: 680px; font-size: clamp(17px, 2vw, 20px); color: var(--ink-muted); line-height: 1.6; }
   .cta { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
@@ -233,12 +233,12 @@
   <div class="wrap">
     <div class="mark hero-mark"><svg width="44" height="44"><use href="#i-history"/></svg></div>
     <div class="eyebrow"><span class="dot"></span><b>Open source</b> · Runs 100% on your machine</div>
-    <h1>Every Claude Code session,<br><span class="grad">one click away.</span></h1>
-    <p class="lede">claude-gui is a local dashboard for your Claude Code history. Search every conversation, see what each session changed and cost, and resume any of them in one click, even after your laptop crashes with five sessions open.</p>
+    <h1>Find any Claude Code session.<br><span class="grad">Resume it in one click.</span></h1>
+    <p class="lede">Crashed with five Claude Code sessions open? claude-gui lists every session from every project, shows what each one changed and cost, and reopens the one you need in your terminal.</p>
     <div class="cta">
       <div class="install"><span><span class="prompt">$ </span>npx claude-gui</span><button class="copy" type="button" data-copy="npx claude-gui" aria-label="Copy install command"><svg width="16" height="16"><use href="#i-copy"/></svg></button></div>
-      <a class="btn btn-primary" href="#install">Get started</a>
-      <a class="btn btn-ghost" href="#features">See features</a>
+      <a class="btn btn-primary" href="#install">Install in one command</a>
+      <a class="btn btn-ghost" href="#features">See it in action</a>
     </div>
     <div class="badges">
       <span><svg width="15" height="15"><use href="#i-check"/></svg>Zero dependencies</span>
