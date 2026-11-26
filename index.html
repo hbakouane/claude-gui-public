@@ -115,6 +115,28 @@
   .feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: center; padding: 48px 0; }
   .feature.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
   .feature.flip .feature-text { order: 2; }
+  .carousel-bar { display: none; }
+  .is-carousel .carousel-bar { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 22px; }
+  .carousel-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .carousel-tab { position: relative; flex: none; overflow: hidden; height: 34px; padding: 0 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: var(--text-2); font: 600 13px var(--sans); cursor: pointer; transition: color .2s, border-color .2s, background .2s; }
+  .carousel-tab:hover { color: var(--text); border-color: var(--border-strong, var(--border)); }
+  .carousel-tab[aria-selected="true"] { color: var(--accent-strong); border-color: var(--accent); background: var(--accent-soft); }
+  .carousel-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .carousel-progress { display: none; width: min(320px, 50%); height: 3px; margin: -8px auto 20px; border-radius: 3px; background: var(--border); overflow: hidden; }
+  .carousel-progress span { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+  /* Scroll mode: the card stays pinned below the navbar while the section scrolls past, and the scroll moves the slides. */
+  .is-scrolly .carousel-sticky { position: sticky; top: 72px; display: flex; flex-direction: column; justify-content: center; height: calc(100vh - 72px); }
+  .is-scrolly .carousel-progress { display: block; }
+  .is-carousel.is-scrolly .carousel-track { transition: transform .25s ease-out; }
+  .is-carousel .carousel-viewport { overflow: hidden; border: 1px solid var(--border); border-radius: 20px; background: var(--panel); box-shadow: var(--shadow); touch-action: pan-y; }
+  .is-carousel .carousel-track { display: flex; transition: transform .7s cubic-bezier(.2, .75, .2, 1); }
+  .is-carousel .feature, .is-carousel .feature.flip { flex: 0 0 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; padding: 32px 40px; }
+  .is-carousel .feature h3 { margin: 12px 0 10px; font-size: clamp(22px, 2.4vw, 28px); }
+  .is-carousel .feature p { margin-bottom: 14px; font-size: 16px; }
+  .is-carousel .feature .checks { gap: 8px; }
+  .is-carousel .feature .checks li { font-size: 14.5px; }
+  .is-carousel .feature.flip .feature-text { order: 0; }
+  .is-carousel .feature .shot { box-shadow: 0 10px 30px -12px rgba(28, 25, 23, .25); }
   .feature-tag { display: inline-flex; align-items: center; gap: 8px; padding: 5px 11px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-strong); font-size: 13px; font-weight: 650; }
   .feature h3 { margin: 16px 0 12px; font-size: clamp(24px, 3vw, 32px); line-height: 1.18; letter-spacing: -.025em; }
   .feature p { margin: 0 0 18px; color: var(--text-2); font-size: 17px; }
@@ -208,6 +230,10 @@
     .callout { display: none; }
     .feature, .feature.flip { grid-template-columns: minmax(0, 1fr); gap: 32px; }
     .feature.flip .feature-text { order: 0; }
+    .is-carousel .feature, .is-carousel .feature.flip { grid-template-columns: minmax(0, 1fr); padding: 28px 24px; }
+    .is-carousel .carousel-bar { justify-content: flex-start; }
+    .carousel-tabs { flex-wrap: nowrap; justify-content: flex-start; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+    .carousel-tabs::-webkit-scrollbar { display: none; }
     .privacy { grid-template-columns: minmax(0, 1fr); padding: 44px 32px; gap: 28px; }
     .docs { grid-template-columns: minmax(0, 1fr); }
     .row { grid-template-columns: minmax(0, 1fr); }
@@ -334,6 +360,12 @@
         <p>Nothing to configure. It finds every project you've used Claude Code in on its own.</p>
       </div>
 
+      <div class="carousel" id="feature-carousel" aria-roledescription="carousel" aria-label="Features">
+        <div class="carousel-bar">
+          <div class="carousel-tabs" role="tablist" aria-label="Choose a feature"></div>
+        </div>
+        <div class="carousel-viewport">
+          <div class="carousel-track">
       <div class="feature">
         <div class="feature-text">
           <span class="feature-tag"><svg width="14" height="14"><use href="#i-history"/></svg>Overview</span>
@@ -460,6 +492,9 @@
           </ul>
         </div>
         <figure class="shot" style="margin:0"><div class="frame-bar"><i></i><i></i><i></i></div><img src="screenshots/archived.png" alt="A session Claude Code deleted, still readable in claude-gui, marked Archived, with a Restore and resume button" loading="lazy" width="2880" height="1800"></figure>
+      </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -724,10 +759,122 @@ test/               <span class="d">Tests, using Node's built-in test runner</sp
       reveal.unobserve(entry.target);
     }), { rootMargin: '0px 0px -12% 0px' });
     document.querySelectorAll('.shot').forEach((shot) => {
+      if (shot.closest('.carousel')) return;
       if (shot.getBoundingClientRect().top < innerHeight) return;
       shot.classList.add('will-reveal');
       reveal.observe(shot);
     });
+  }
+
+  // Features: one card, one feature at a time. On large screens the card stays pinned while the section scrolls past,
+  // and scrolling moves it from one feature to the next. Elsewhere, tabs and swipes move it.
+  const carousel = document.getElementById('feature-carousel');
+  if (carousel) {
+    const NAV = 72;
+    const SCROLL_PER_SLIDE = 0.6;
+    const track = carousel.querySelector('.carousel-track');
+    const viewport = carousel.querySelector('.carousel-viewport');
+    const bar = carousel.querySelector('.carousel-bar');
+    const tabs = carousel.querySelector('.carousel-tabs');
+    const slides = [...track.children];
+    const last = slides.length - 1;
+    const sticky = document.createElement('div');
+    sticky.className = 'carousel-sticky';
+    sticky.append(...carousel.children);
+    carousel.append(sticky);
+    bar.insertAdjacentHTML('afterend', '<div class="carousel-progress" aria-hidden="true"><span></span></div>');
+    const progressFill = carousel.querySelector('.carousel-progress span');
+    carousel.classList.add('is-carousel');
+    slides.forEach((slide, i) => {
+      slide.id = `feature-${i + 1}`;
+      slide.setAttribute('role', 'tabpanel');
+      slide.setAttribute('aria-roledescription', 'slide');
+      slide.setAttribute('aria-label', `${i + 1} of ${slides.length}`);
+      const label = slide.querySelector('.feature-tag')?.textContent.trim() || `Feature ${i + 1}`;
+      tabs.insertAdjacentHTML('beforeend', `<button class="carousel-tab" type="button" role="tab" aria-controls="feature-${i + 1}">${label}</button>`);
+    });
+    const tabButtons = [...tabs.children];
+    let current = -1;
+    let scrolly = false;
+
+    // Keep the active tab in view when the tabs scroll sideways (phones), without scrolling the page.
+    const centerTab = (smooth) => {
+      const tab = tabButtons[current];
+      tabs.scrollTo({ left: tab.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2, behavior: smooth && !still.matches ? 'smooth' : 'auto' });
+    };
+    function setActive(index) {
+      if (index === current) return;
+      current = index;
+      slides.forEach((slide, i) => { slide.inert = i !== current; });
+      tabButtons.forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === current));
+        tab.tabIndex = i === current ? 0 : -1;
+      });
+      centerTab(true);
+    }
+    function place(position) {
+      track.style.transform = `translateX(-${position * 100}%)`;
+      progressFill.style.transform = `scaleX(${last ? position / last : 1})`;
+      setActive(Math.round(position));
+    }
+    // Hold each feature for most of its scroll, then slide: only the middle 40% of each step moves.
+    function dwell(position) {
+      const index = Math.floor(position);
+      const t = Math.min(1, Math.max(0, (position - index - 0.3) / 0.4));
+      return Math.min(last, index + t * t * (3 - 2 * t));
+    }
+    const scrollRange = () => carousel.offsetHeight - sticky.offsetHeight;
+    function onScroll() {
+      if (!scrolly) return;
+      const progress = Math.min(1, Math.max(0, (NAV - carousel.getBoundingClientRect().top) / scrollRange()));
+      place(still.matches ? Math.round(progress * last) : dwell(progress * last));
+    }
+    function layout() {
+      // Pin only when the whole card fits on screen next to the navbar.
+      scrolly = innerWidth >= 900 && viewport.offsetHeight + bar.offsetHeight + 40 <= innerHeight - NAV;
+      carousel.classList.toggle('is-scrolly', scrolly);
+      carousel.style.height = scrolly ? `${last * SCROLL_PER_SLIDE * innerHeight + innerHeight - NAV}px` : '';
+      if (scrolly) onScroll();
+      else place(Math.max(0, current));
+    }
+    function go(index, focus = false) {
+      const target = Math.min(last, Math.max(0, index));
+      if (scrolly) {
+        const top = carousel.getBoundingClientRect().top + scrollY - NAV + (target / last) * scrollRange();
+        scrollTo({ top, behavior: still.matches ? 'auto' : 'smooth' });
+      } else {
+        place(target);
+      }
+      if (focus) tabButtons[target].focus();
+    }
+
+    tabButtons.forEach((tab, i) => tab.addEventListener('click', () => go(i)));
+    tabs.addEventListener('keydown', (event) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (step) {
+        event.preventDefault();
+        go(current + step, true);
+      }
+    });
+    let startX = null;
+    track.addEventListener('pointerdown', (event) => { if (event.pointerType !== 'mouse') startX = event.clientX; });
+    track.addEventListener('pointerup', (event) => {
+      if (startX === null || scrolly) return;
+      const distance = event.clientX - startX;
+      startX = null;
+      if (Math.abs(distance) > 50) go(current + (distance < 0 ? 1 : -1));
+    });
+    // Load every slide's image once the section is near, since slides off to the side never scroll into view.
+    new IntersectionObserver(([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      carousel.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; });
+      observer.disconnect();
+    }, { rootMargin: '400px 0px' }).observe(carousel);
+    let frame = 0;
+    addEventListener('scroll', () => { frame ||= requestAnimationFrame(() => { frame = 0; onScroll(); }); }, { passive: true });
+    addEventListener('resize', () => { layout(); centerTab(false); });
+    addEventListener('load', layout);
+    layout();
   }
 
   const lightbox = document.getElementById('lightbox');
