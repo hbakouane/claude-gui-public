@@ -115,6 +115,15 @@
   .shot .frame-bar i { width: 9px; height: 9px; }
   .shot img { width: 100%; height: auto; }
 
+  .compare { border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); overflow: hidden; }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .row > div { padding: 18px 22px; border-top: 1px solid var(--border); font-size: 15px; }
+  .row > div + div { border-left: 1px solid var(--border); }
+  .row.headings > div { border-top: 0; background: var(--subtle); font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); }
+  .row .task { font-weight: 600; }
+  .row .before { color: var(--text-2); }
+  .row .after::before { content: '→ '; color: var(--accent); font-weight: 700; }
+  .row code { white-space: nowrap; padding: 1px 6px; border-radius: 6px; background: var(--subtle); border: 1px solid var(--border); font-size: 13px; }
   .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
   .card { padding: 22px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--border); transition: border-color .2s, transform .2s; }
   .card:hover { border-color: #d6d2ca; transform: translateY(-2px); }
@@ -188,6 +197,9 @@
     .feature.flip .feature-text { order: 0; }
     .privacy { grid-template-columns: minmax(0, 1fr); padding: 44px 32px; gap: 28px; }
     .docs { grid-template-columns: minmax(0, 1fr); }
+    .row { grid-template-columns: minmax(0, 1fr); }
+    .row > div + div { border-left: 0; border-top: 0; padding-top: 0; }
+    .row.headings { display: none; }
     .toc { display: none; }
   }
   @media (max-width: 640px) {
@@ -407,7 +419,24 @@
     </div>
   </section>
 
-  <section id="more">
+  <section id="before-after">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Before and after</div>
+        <h2>The questions you ask after a long day, or a crash</h2>
+      </div>
+      <div class="compare">
+        <div class="row headings"><div>You want to…</div><div>Without claude-gui</div><div>With claude-gui</div></div>
+        <div class="row"><div class="task">Reopen the 5 sessions you had open before the crash</div><div class="before">Visit each project folder, run <code>claude --resume</code>, and guess from the titles</div><div class="after">Open "Recently active" and click Resume on each</div></div>
+        <div class="row"><div class="task">Find where Claude explained the tax bug</div><div class="before">Grep hundreds of megabytes of JSON transcripts</div><div class="after">Type "tax" in search and jump to the message</div></div>
+        <div class="row"><div class="task">Check which files a session changed</div><div class="before">Dig through git history and the transcript</div><div class="after">Open the session and expand Files changed</div></div>
+        <div class="row"><div class="task">Know which sessions were expensive</div><div class="before">No way to tell</div><div class="after">See the estimated cost on every session and project</div></div>
+        <div class="row"><div class="task">Find the worktree a session worked in</div><div class="before">Run <code>git worktree list</code> and remember which is which</div><div class="after">See it on the session, and open it in your editor</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="more" style="padding-top:0">
     <div class="wrap">
       <div class="section-head">
         <div class="kicker">And more</div>
